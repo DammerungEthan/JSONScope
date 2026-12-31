@@ -127,3 +127,17 @@ fn renders_in_every_state() {
     assert!(!app.session_mut().may_close());
     render(&mut app);
 }
+
+#[test]
+fn both_themes_have_square_corners() {
+    let ctx = egui::Context::default();
+    jsonscope::ui::theme::apply_default(&ctx);
+    for theme in [egui::Theme::Dark, egui::Theme::Light] {
+        let visuals = ctx.style_of(theme).visuals.clone();
+        let zero = egui::CornerRadius::ZERO;
+        assert_eq!(visuals.widgets.inactive.corner_radius, zero);
+        assert_eq!(visuals.widgets.hovered.corner_radius, zero);
+        assert_eq!(visuals.window_corner_radius, zero);
+        assert_eq!(visuals.menu_corner_radius, zero);
+    }
+}
