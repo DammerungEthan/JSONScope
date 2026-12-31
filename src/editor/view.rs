@@ -7,7 +7,7 @@ use egui::text_edit::TextEditState;
 use egui::util::undoer::{Settings, Undoer};
 use egui::{Align2, TextStyle};
 
-use super::highlight::highlight;
+use super::highlight::Highlighter;
 use crate::core::Document;
 
 const GUTTER_PADDING: f32 = 8.0;
@@ -22,6 +22,7 @@ pub struct Editor {
     id: egui::Id,
     /// Último resaltado, junto con la huella del texto y tema que lo produjeron.
     cache: Option<(u64, LayoutJob)>,
+    highlighter: Highlighter,
     /// Ancho del texto en el fotograma anterior, para el desplazamiento horizontal.
     text_width: f32,
     /// Rango de caracteres que hay que seleccionar y mostrar.
@@ -36,6 +37,7 @@ impl Editor {
         Self {
             id: egui::Id::unique(("editor", generation)),
             cache: None,
+            highlighter: Highlighter::default(),
             text_width: 0.0,
             reveal: None,
             cursor: None,
@@ -122,6 +124,7 @@ impl Editor {
                         .floor() as usize;
 
                     let cache = &mut self.cache;
+                    let highlighter = &mut self.highlighter;
                     let mut layouter =
                         |ui: &egui::Ui, text: &dyn egui::TextBuffer, _wrap_width: f32| {
                             let dark = ui.visuals().dark_mode;
@@ -132,7 +135,7 @@ impl Editor {
                             let job = match cache {
                                 Some((cached, job)) if *cached == key => job.clone(),
                                 _ => {
-                                    let job = highlight(
+                                    let job = highlighter.highlight(
                                         text.as_str(),
                                         TextStyle::Monospace.resolve(ui.style()),
                                         dark,

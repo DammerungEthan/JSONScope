@@ -1,6 +1,6 @@
 use egui::{Event, Key, Modifiers, RawInput};
 use jsonscope::core::Document;
-use jsonscope::editor::{Editor, HIGHLIGHT_LIMIT, highlight};
+use jsonscope::editor::{Editor, HIGHLIGHT_LIMIT, Highlighter};
 
 /// Ejecuta un fotograma del editor con los eventos dados.
 fn frame(
@@ -77,7 +77,8 @@ fn highlighting_covers_the_whole_text() {
     let small = "{\"é\": [true, null, 1.5]}\n\nnot json \"".to_owned();
     let large = format!("[{}1]", "1,".repeat(HIGHLIGHT_LIMIT));
     for text in ["", &small, &large] {
-        let job = highlight(text, Default::default(), true, egui::Color32::WHITE);
+        let job =
+            Highlighter::default().highlight(text, Default::default(), true, egui::Color32::WHITE);
         assert_eq!(job.text, text);
         let covered: usize = job
             .sections
@@ -124,7 +125,7 @@ fn invalid_text_stays_readable() {
         (false, egui::Color32::WHITE),
     ];
     for (dark, background) in cases {
-        let job = highlight(
+        let job = Highlighter::default().highlight(
             "{\"a\": tru}",
             Default::default(),
             dark,
@@ -133,5 +134,25 @@ fn invalid_text_stays_readable() {
         for section in &job.sections {
             assert_ne!(section.format.color, background);
         }
+    }
+}
+
+#[test]
+fn cached_highlighting_matches_a_fresh_one() {
+    let versions = [
+        "{\n  \"a\": 1,\n  \"b\": [true]\n}\n",
+        "{\n  \"new\": null,\n  \"a\": 1,\n  \"b\": [true]\n}\n",
+        "[\n  \"a\": 1,\n  \"b\": [true]\n}\n",
+        "{\n  \"b\": [true]\n}",
+        "",
+        "{\"a\": tru}",
+    ];
+    let mut cached = Highlighter::default();
+    for (index, text) in versions.iter().enumerate() {
+        let dark = index % 4 != 3;
+        let run = |highlighter: &mut Highlighter| {
+            highlighter.highlight(text, Default::default(), dark, egui::Color32::GRAY)
+        };
+        assert_eq!(run(&mut cached), run(&mut Highlighter::default()), "{text}");
     }
 }

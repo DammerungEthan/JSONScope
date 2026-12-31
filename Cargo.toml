@@ -2,6 +2,10 @@
 name = "jsonscope"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.95"
+description = "Native desktop JSON explorer, editor and validator"
+repository = "https://github.com/DammerungEthan/JSONScope"
+publish = false
 
 [dependencies]
 anyhow = "1.0.105"
@@ -11,3 +15,8 @@ rfd = "0.18.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.158", features = ["preserve_order", "arbitrary_precision"] }
 syntect = { version = "5.3.0", default-features = false, features = ["default-fancy"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
