@@ -98,4 +98,4 @@ cargo clippy --all-targets
 
 ## License
 
-No license has been chosen yet, so all rights are reserved.
+[MIT](LICENSE)

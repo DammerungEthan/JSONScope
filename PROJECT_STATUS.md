@@ -9,7 +9,6 @@ Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
 - Fase 6: resaltado cacheado por línea, README con capturas, CI y binarios para Linux y Windows.
 
 ## Pendiente
-- Elegir licencia y añadir LICENSE.
 - Probar a mano en Linux y Windows: diálogos, atajos, aviso al cerrar.
 
 ## Decisiones técnicas
@@ -31,4 +30,4 @@ Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
 `cargo test`: 40 correctas, en local y en la CI de ambos sistemas.
 
 ## Próxima tarea
-Prueba manual, elegir licencia y publicar la versión 0.1.0.
+Prueba manual y publicar la versión 0.1.0.

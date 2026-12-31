@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.95"
 description = "Native desktop JSON explorer, editor and validator"
 repository = "https://github.com/DammerungEthan/JSONScope"
+license = "MIT"
 publish = false
 
 [dependencies]
