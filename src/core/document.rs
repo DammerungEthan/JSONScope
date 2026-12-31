@@ -95,6 +95,14 @@ impl Document {
         }
     }
 
+    /// Edita el texto en el sitio. `change` devuelve `true` si lo ha modificado.
+    pub fn edit(&mut self, change: impl FnOnce(&mut String) -> bool) {
+        if change(&mut self.text) {
+            self.modified = true;
+            self.analyze();
+        }
+    }
+
     pub fn format(&mut self) -> Result<(), JsonError> {
         self.rewrite(pretty)
     }

@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 use crate::core::Document;
+use crate::editor::Editor;
 use crate::services::files;
 use crate::ui::{self, layout::Action};
 use crate::viewer::TreeState;
@@ -12,6 +13,7 @@ struct OpenDocument {
     path: PathBuf,
     document: Document,
     tree: TreeState,
+    editor: Editor,
 }
 
 #[derive(Default)]
@@ -21,6 +23,8 @@ pub struct JsonScopeApp {
     error: Option<String>,
     /// Diálogo de apertura en curso, en otro hilo para no bloquear la ventana.
     dialog: Option<Receiver<Option<PathBuf>>>,
+    /// Documentos abiertos hasta ahora; separa sus historiales de deshacer.
+    generation: u64,
 }
 
 impl JsonScopeApp {
@@ -64,10 +68,12 @@ impl JsonScopeApp {
     fn load(&mut self, path: &Path) {
         match files::read(path) {
             Ok(file) => {
+                self.generation += 1;
                 self.open = Some(OpenDocument {
                     path: path.to_path_buf(),
                     document: Document::new(file.text),
                     tree: TreeState::default(),
+                    editor: Editor::new(self.generation),
                 });
                 self.error = None;
             }
@@ -83,8 +89,9 @@ impl eframe::App for JsonScopeApp {
         let mut view = ui::layout::ViewModel {
             file: self.open.as_mut().map(|open| ui::layout::FileView {
                 path: &open.path,
-                document: &open.document,
+                document: &mut open.document,
                 tree: &mut open.tree,
+                editor: &mut open.editor,
             }),
             error: self.error.as_deref(),
             dialog_open: self.dialog.is_some(),

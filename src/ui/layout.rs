@@ -3,12 +3,14 @@
 use std::path::Path;
 
 use crate::core::Document;
+use crate::editor::Editor;
 use crate::viewer::{self, Kind, TreeState};
 
 pub struct FileView<'a> {
     pub path: &'a Path,
-    pub document: &'a Document,
+    pub document: &'a mut Document,
     pub tree: &'a mut TreeState,
+    pub editor: &'a mut Editor,
 }
 
 /// Datos que la interfaz muestra; no posee estado propio.
@@ -80,9 +82,16 @@ pub fn show(root: &mut egui::Ui, view: &mut ViewModel<'_>) -> Option<Action> {
             ui.take_available_space();
         });
 
-    egui::CentralPanel::default().show(root, |ui| {
-        ui.heading("Editor");
-        ui.separator();
+    egui::CentralPanel::default().show(root, |ui| match &mut view.file {
+        Some(file) => {
+            if file.editor.show(ui, file.document) {
+                file.tree.invalidate();
+                ui.ctx().request_repaint();
+            }
+        }
+        None => {
+            ui.centered_and_justified(|ui| ui.weak("Open a JSON file (Ctrl+O)."));
+        }
     });
 
     action
