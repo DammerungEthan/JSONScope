@@ -1,14 +1,16 @@
 # PROJECT_STATUS — JSONScope 0.1.0
 
 ## Fase actual
-Fase 5 (integración) completada el 2026-12-31. Siguiente: fase 6.
+Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
 
 ## Implementado
 - Fases 1 a 4: base, motor de documentos, visor en árbol y editor.
-- Fase 5: guardar y guardar como, aviso de cambios sin guardar, formatear, minificar, validar (lleva al error), localizar en el editor el nodo elegido, barra de estado completa y tema claro.
+- Fase 5: guardado, aviso de cambios sin guardar, formatear, minificar, validar, sincronización árbol → editor, barra de estado, tema claro.
+- Fase 6: resaltado cacheado por línea, README con capturas, CI y binarios para Linux y Windows.
 
 ## Pendiente
-Fase 6: rendimiento, README, distribución. LICENSE: falta elegir licencia.
+- Elegir licencia y añadir LICENSE.
+- Probar a mano en Linux y Windows: diálogos, atajos, aviso al cerrar.
 
 ## Decisiones técnicas
 - `serde_json`: `preserve_order` (no reordenar claves) y `arbitrary_precision` (no alterar números).
@@ -20,15 +22,13 @@ Fase 6: rendimiento, README, distribución. LICENSE: falta elegir licencia.
 
 ## Errores conocidos
 - El árbol muestra una sola vez las claves duplicadas (el texto las conserva).
-- Árbol, editor y diálogo de apertura no se han probado a mano.
-- Lectura, análisis y maquetado del texto ocurren en el hilo de la interfaz, y el historial de deshacer guarda copias completas: medir con archivos grandes en la fase 6.
+- Lectura, análisis y maquetado ocurren en el hilo de la interfaz. Por pulsación: ~25 ms con 1 MB, ~130 ms con 5 MB, ~520 ms con 20 MB.
 
 ## Última compilación
-2026-12-31, Linux x86_64: `cargo build` y `cargo clippy --all-targets` correctos; la ventana arrancó (X11).
-Windows: sin verificar.
+2026-12-31: CI correcta en Linux y Windows (commit 5c3e854). Release local en Linux: 19 MB.
 
 ## Últimas pruebas
-`cargo test`: 26 correctas (11 en `tests/document.rs`, 3 en `tests/editor.rs`, 7 en `tests/files.rs`, 5 en `tests/viewer.rs`).
+`cargo test`: 40 correctas, en local y en la CI de ambos sistemas.
 
 ## Próxima tarea
-Fase 5: sincronización, guardado, estados y errores.
+Prueba manual, elegir licencia y publicar la versión 0.1.0.
