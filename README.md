@@ -44,7 +44,7 @@ Keys with spaces get a bracketed path, shown in the status bar.
 
 ## Installation
 
-There are no published releases yet. Every push is built by [GitHub Actions](../../actions), and the Linux and Windows binaries are attached to each successful run as artifacts. Or build from source.
+There are no published releases yet. Every push is built by [GitHub Actions](../../actions), and the Linux and Windows binaries are attached to each successful run as artifacts (downloading them requires a GitHub sign-in). Or build from source.
 
 On Linux, run `chmod +x jsonscope` after downloading the artifact.
 

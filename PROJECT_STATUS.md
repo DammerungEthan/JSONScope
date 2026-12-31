@@ -27,7 +27,7 @@ Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
 2026-12-31: CI correcta en Linux y Windows (commit 5c3e854). Release local en Linux: 19 MB.
 
 ## Últimas pruebas
-`cargo test`: 40 correctas, en local y en la CI de ambos sistemas.
+`cargo test`: 41 correctas en local. Repositorio público desde el 2026-12-31.
 
 ## Próxima tarea
 Prueba manual y publicar la versión 0.1.0.
