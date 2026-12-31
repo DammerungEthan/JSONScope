@@ -1,3 +1,5 @@
+use std::hash::{DefaultHasher, Hash, Hasher};
+
 use serde_json::Value;
 
 use super::{minify, pretty};
@@ -35,10 +37,16 @@ pub fn parse(text: &str) -> Result<Value, JsonError> {
         // La posición se guarda aparte, así que se retira del mensaje.
         let full = err.to_string();
         let message = full.split(" at line ").next().unwrap_or(&full).to_owned();
+        let (mut line, mut column) = (err.line(), err.column());
+        // Columna 0: el carácter inesperado es el salto de la línea anterior.
+        if column == 0 && line > 1 {
+            line -= 1;
+            column = text.split('\n').nth(line - 1).map_or(0, str::len) + 1;
+        }
         JsonError {
             message,
-            line: err.line(),
-            column: err.column(),
+            line,
+            column: column.max(1),
         }
     })
 }
@@ -51,6 +59,9 @@ pub struct Document {
     value: Option<Value>,
     error: Option<JsonError>,
     modified: bool,
+    /// Huella del texto guardado: deshacer hasta él deja de contar como cambio.
+    saved: u64,
+    lines: usize,
 }
 
 impl Document {
@@ -60,7 +71,10 @@ impl Document {
             value: None,
             error: None,
             modified: false,
+            saved: 0,
+            lines: 0,
         };
+        document.saved = fingerprint(&document.text);
         document.analyze();
         document
     }
@@ -83,23 +97,26 @@ impl Document {
     }
 
     pub fn mark_saved(&mut self) {
+        self.saved = fingerprint(&self.text);
         self.modified = false;
+    }
+
+    pub fn line_count(&self) -> usize {
+        self.lines
     }
 
     /// Sustituye el texto y lo analiza una sola vez.
     pub fn set_text(&mut self, text: String) {
         if text != self.text {
             self.text = text;
-            self.modified = true;
-            self.analyze();
+            self.changed();
         }
     }
 
     /// Edita el texto en el sitio. `change` devuelve `true` si lo ha modificado.
     pub fn edit(&mut self, change: impl FnOnce(&mut String) -> bool) {
         if change(&mut self.text) {
-            self.modified = true;
-            self.analyze();
+            self.changed();
         }
     }
 
@@ -120,7 +137,13 @@ impl Document {
         Ok(())
     }
 
+    fn changed(&mut self) {
+        self.modified = fingerprint(&self.text) != self.saved;
+        self.analyze();
+    }
+
     fn analyze(&mut self) {
+        self.lines = self.text.split('\n').count();
         match parse(&self.text) {
             Ok(value) => {
                 self.value = Some(value);
@@ -129,4 +152,10 @@ impl Document {
             Err(error) => self.error = Some(error),
         }
     }
+}
+
+fn fingerprint(text: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    text.hash(&mut hasher);
+    hasher.finish()
 }

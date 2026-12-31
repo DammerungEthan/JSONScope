@@ -64,7 +64,9 @@ fn renders_every_type_without_panicking() {
     let mut state = TreeState::default();
     state.toggle(&[key("a")]);
     let ctx = egui::Context::default();
-    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| show(ui, &root, &mut state));
+    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        show(ui, &root, &mut state);
+    });
     assert!(!output.shapes.is_empty());
     // No hay GPU que consuma las texturas.
     output.textures_delta.clear();

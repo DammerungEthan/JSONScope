@@ -87,3 +87,51 @@ fn highlighting_covers_the_whole_text() {
         assert_eq!(covered, text.len());
     }
 }
+
+#[test]
+fn external_changes_can_be_undone() {
+    let ctx = egui::Context::default();
+    let mut editor = Editor::new(1);
+    let mut document = Document::new("[1]".to_owned());
+    ctx.memory_mut(|memory| memory.request_focus(editor.id()));
+    frame(&ctx, &mut editor, &mut document, 0.0, vec![]);
+
+    editor.checkpoint(&ctx, document.text());
+    document.format().unwrap();
+    frame(&ctx, &mut editor, &mut document, 0.1, vec![]);
+    let undo = vec![key(Key::Z, Modifiers::COMMAND)];
+    frame(&ctx, &mut editor, &mut document, 0.2, undo);
+    assert_eq!(document.text(), "[1]");
+}
+
+#[test]
+fn reveal_moves_the_cursor() {
+    let ctx = egui::Context::default();
+    let mut editor = Editor::new(1);
+    let text = "{\n  \"é\": 1\n}";
+    let mut document = Document::new(text.to_owned());
+    frame(&ctx, &mut editor, &mut document, 0.0, vec![]);
+
+    editor.reveal(text, text.find('1').unwrap()..text.len() - 2);
+    frame(&ctx, &mut editor, &mut document, 0.1, vec![]);
+    assert_eq!(editor.cursor(), Some((2, 8)));
+}
+
+#[test]
+fn invalid_text_stays_readable() {
+    let cases = [
+        (true, egui::Color32::from_rgb(43, 48, 59)),
+        (false, egui::Color32::WHITE),
+    ];
+    for (dark, background) in cases {
+        let job = highlight(
+            "{\"a\": tru}",
+            Default::default(),
+            dark,
+            egui::Color32::GRAY,
+        );
+        for section in &job.sections {
+            assert_ne!(section.format.color, background);
+        }
+    }
+}

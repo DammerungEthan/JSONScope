@@ -1,18 +1,14 @@
 # PROJECT_STATUS — JSONScope 0.1.0
 
 ## Fase actual
-Fase 4 (editor) completada el 2026-12-31. Siguiente: fase 5.
+Fase 5 (integración) completada el 2026-12-31. Siguiente: fase 6.
 
 ## Implementado
-- Fase 1: proyecto, módulos, ventana con paneles y tema oscuro.
-- `core`: parsing, validación con línea y columna, formateo, minificación, estado del documento y último árbol válido.
-- `services::files`: lectura y guardado atómico, BOM, errores comprensibles.
-- Botón "Open…" y Ctrl+O con diálogo en otro hilo; ruta y estado de validación visibles.
-- `viewer`: árbol con expansión, tipos, selección, ruta JSONPath y copia de ruta. Solo dibuja las filas visibles.
-- `editor`: edición, resaltado (hasta 200 KB; más, texto plano), números de línea, Ctrl+Z / Ctrl+Y con historial por documento.
+- Fases 1 a 4: base, motor de documentos, visor en árbol y editor.
+- Fase 5: guardar y guardar como, aviso de cambios sin guardar, formatear, minificar, validar (lleva al error), localizar en el editor el nodo elegido, barra de estado completa y tema claro.
 
 ## Pendiente
-Fases 5 y 6 (ver CLAUDE.md). En la fase 5: botones de guardar, formatear y minificar (la lógica ya existe), advertencia de cambios sin guardar (hoy abrir otro archivo o cerrar descarta los cambios), estado de modificación, líneas, tamaño y cursor, localizar el nodo en el editor, tema claro. LICENSE: falta elegir licencia.
+Fase 6: rendimiento, README, distribución. LICENSE: falta elegir licencia.
 
 ## Decisiones técnicas
 - `serde_json`: `preserve_order` (no reordenar claves) y `arbitrary_precision` (no alterar números).

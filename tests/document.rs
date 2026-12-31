@@ -88,3 +88,9 @@ fn tracks_modification() {
     document.mark_saved();
     assert!(!document.is_modified());
 }
+
+#[test]
+fn error_at_a_line_break_points_to_the_end_of_that_line() {
+    let error = parse("{\n  \"a\": tru\n}\n").unwrap_err();
+    assert_eq!((error.line, error.column), (2, 11));
+}

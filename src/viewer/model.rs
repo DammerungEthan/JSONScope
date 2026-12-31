@@ -4,11 +4,7 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum Segment {
-    Key(String),
-    Index(usize),
-}
+use crate::core::Segment;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {

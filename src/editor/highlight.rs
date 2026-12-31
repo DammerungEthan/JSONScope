@@ -25,13 +25,13 @@ fn assets() -> &'static (SyntaxSet, ThemeSet) {
 
 /// Las secciones del resultado cubren exactamente `text`, sin ajuste de línea.
 pub fn highlight(text: &str, font: FontId, dark: bool, fallback: Color32) -> LayoutJob {
-    let mut job = colored(text, &font, dark)
+    let mut job = colored(text, &font, dark, fallback)
         .unwrap_or_else(|| LayoutJob::simple(text.to_owned(), font, fallback, f32::INFINITY));
     job.wrap.max_width = f32::INFINITY;
     job
 }
 
-fn colored(text: &str, font: &FontId, dark: bool) -> Option<LayoutJob> {
+fn colored(text: &str, font: &FontId, dark: bool, fallback: Color32) -> Option<LayoutJob> {
     if text.len() > HIGHLIGHT_LIMIT {
         return None;
     }
@@ -40,7 +40,7 @@ fn colored(text: &str, font: &FontId, dark: bool) -> Option<LayoutJob> {
     let theme = themes.themes.get(if dark {
         "base16-ocean.dark"
     } else {
-        "base16-ocean.light"
+        "InspiredGitHub"
     })?;
 
     let mut highlighter = HighlightLines::new(syntax, theme);
@@ -48,8 +48,14 @@ fn colored(text: &str, font: &FontId, dark: bool) -> Option<LayoutJob> {
     for line in LinesWithEndings::from(text) {
         for (style, part) in highlighter.highlight_line(line, syntaxes).ok()? {
             let color = style.foreground;
-            let format =
-                TextFormat::simple(font.clone(), Color32::from_rgb(color.r, color.g, color.b));
+            // Los fragmentos marcados como inválidos usan el color del fondo,
+            // pensado para pintarse sobre rojo: aquí serían invisibles.
+            let color = if Some(color) == theme.settings.background {
+                fallback
+            } else {
+                Color32::from_rgb(color.r, color.g, color.b)
+            };
+            let format = TextFormat::simple(font.clone(), color);
             job.append(part, 0.0, format);
         }
     }

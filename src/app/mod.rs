@@ -1,30 +1,19 @@
 //! Coordinación general y gestión de estados.
 
-use std::path::{Path, PathBuf};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+mod dialog;
+mod session;
 
-use crate::core::Document;
-use crate::editor::Editor;
-use crate::services::files;
-use crate::ui::{self, layout::Action};
-use crate::viewer::TreeState;
+use eframe::egui;
 
-struct OpenDocument {
-    path: PathBuf,
-    document: Document,
-    tree: TreeState,
-    editor: Editor,
-}
+use crate::ui::{self, Action};
+use dialog::{Dialog, DialogKind};
+pub use session::{Choice, Notice, OpenDocument, Pending, Session};
 
 #[derive(Default)]
 pub struct JsonScopeApp {
-    open: Option<OpenDocument>,
-    /// Último error de una operación, visible hasta la siguiente apertura.
-    error: Option<String>,
-    /// Diálogo de apertura en curso, en otro hilo para no bloquear la ventana.
-    dialog: Option<Receiver<Option<PathBuf>>>,
-    /// Documentos abiertos hasta ahora; separa sus historiales de deshacer.
-    generation: u64,
+    session: Session,
+    dialog: Option<Dialog>,
+    title: String,
 }
 
 impl JsonScopeApp {
@@ -33,73 +22,82 @@ impl JsonScopeApp {
         Self::default()
     }
 
-    fn show_open_dialog(&mut self, ctx: &egui::Context) {
-        if self.dialog.is_some() {
-            return;
+    pub fn session_mut(&mut self) -> &mut Session {
+        &mut self.session
+    }
+
+    /// Dibuja un fotograma y aplica lo que haya pedido el usuario.
+    pub fn render(&mut self, root: &mut egui::Ui) {
+        let action = ui::show(root, &mut self.session, self.dialog.is_some());
+        if let Some(action) = action {
+            self.apply(root.ctx(), action);
+            root.ctx().request_repaint();
         }
-        let (sender, receiver) = mpsc::channel();
-        let ctx = ctx.clone();
-        std::thread::spawn(move || {
-            let path = rfd::FileDialog::new()
-                .add_filter("JSON", &["json"])
-                .add_filter("All files", &["*"])
-                .pick_file();
-            // Falla solo si la aplicación ya se cerró.
-            let _ = sender.send(path);
-            ctx.request_repaint();
-        });
-        self.dialog = Some(receiver);
+    }
+
+    fn apply(&mut self, ctx: &egui::Context, action: Action) {
+        match action {
+            Action::Open => self.show_dialog(ctx, DialogKind::Open),
+            Action::SaveAs => self.show_dialog(ctx, DialogKind::SaveAs),
+            Action::Save => {
+                self.session.save();
+            }
+            Action::Format => self.session.format(ctx),
+            Action::Minify => self.session.minify(ctx),
+            Action::Validate => self.session.validate(),
+            Action::Resolve(choice) => self.session.resolve(choice),
+        }
+    }
+
+    fn show_dialog(&mut self, ctx: &egui::Context, kind: DialogKind) {
+        if self.dialog.is_none() {
+            let current = self.session.open.as_ref().map(|open| open.path.clone());
+            self.dialog = Some(Dialog::show(ctx, kind, current));
+        }
     }
 
     fn poll_dialog(&mut self) {
-        let Some(receiver) = &self.dialog else { return };
-        match receiver.try_recv() {
-            Err(TryRecvError::Empty) => return,
-            Ok(Some(path)) => self.load(&path),
-            Ok(None) => {} // Cancelado.
-            Err(TryRecvError::Disconnected) => {
-                self.error = Some("The file dialog could not be opened".to_owned());
+        let Some(result) = self.dialog.as_ref().and_then(Dialog::poll) else {
+            return;
+        };
+        let kind = self.dialog.take().map(|dialog| dialog.kind);
+        match (kind, result) {
+            (Some(DialogKind::Open), Ok(Some(path))) => self.session.request_load(path),
+            (Some(DialogKind::SaveAs), Ok(Some(path))) => {
+                self.session.save_as(path);
             }
+            (_, Ok(None)) => {} // Cancelado.
+            (_, Err(message)) => self.session.notice = Some(Notice::error(message)),
+            (None, _) => {}
         }
-        self.dialog = None;
     }
 
-    /// Si la lectura falla se conserva el documento anterior.
-    fn load(&mut self, path: &Path) {
-        match files::read(path) {
-            Ok(file) => {
-                self.generation += 1;
-                self.open = Some(OpenDocument {
-                    path: path.to_path_buf(),
-                    document: Document::new(file.text),
-                    tree: TreeState::default(),
-                    editor: Editor::new(self.generation),
-                });
-                self.error = None;
-            }
-            Err(err) => self.error = Some(format!("{err:#}")),
+    fn update_title(&mut self, ctx: &egui::Context) {
+        let title = self.session.title();
+        if title != self.title {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.title = title;
         }
     }
 }
 
 impl eframe::App for JsonScopeApp {
-    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_dialog();
 
-        let mut view = ui::layout::ViewModel {
-            file: self.open.as_mut().map(|open| ui::layout::FileView {
-                path: &open.path,
-                document: &mut open.document,
-                tree: &mut open.tree,
-                editor: &mut open.editor,
-            }),
-            error: self.error.as_deref(),
-            dialog_open: self.dialog.is_some(),
-        };
-        let action = ui::layout::show(root, &mut view);
-
-        if action == Some(Action::Open) {
-            self.show_open_dialog(root.ctx());
+        if ctx.input(|input| input.viewport().close_requested()) && !self.session.may_close() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            // El aviso debe verse aunque la ventana estuviera minimizada.
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
         }
+        if self.session.closing {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        self.update_title(ctx);
+    }
+
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.render(root);
     }
 }

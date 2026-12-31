@@ -4,13 +4,15 @@ use egui::text::LayoutJob;
 use egui::{Color32, FontId, TextFormat};
 use serde_json::Value;
 
-use super::model::{Kind, Segment, TreeState, lookup, path_string};
+use super::model::{Kind, TreeState, lookup, path_string};
+use crate::core::Segment;
 
 const INDENT: f32 = 14.0;
 const MAX_PREVIEW_CHARS: usize = 80;
 
-/// Dibuja solo las filas que caben en pantalla.
-pub fn show(ui: &mut egui::Ui, root: &Value, state: &mut TreeState) {
+/// Dibuja solo las filas que caben en pantalla. Devuelve `true` si el usuario
+/// ha seleccionado un nodo.
+pub fn show(ui: &mut egui::Ui, root: &Value, state: &mut TreeState) -> bool {
     let row_height = ui.spacing().interact_size.y;
     let total = state.rows(root).len();
     let mut toggled = None;
@@ -59,6 +61,7 @@ pub fn show(ui: &mut egui::Ui, root: &Value, state: &mut TreeState) {
             }
         });
 
+    let clicked = selected.is_some();
     if let Some(path) = selected {
         state.select(path);
         ui.ctx().request_repaint();
@@ -67,6 +70,7 @@ pub fn show(ui: &mut egui::Ui, root: &Value, state: &mut TreeState) {
         state.toggle(&path);
         ui.ctx().request_repaint();
     }
+    clicked
 }
 
 fn is_expandable(value: &Value) -> bool {

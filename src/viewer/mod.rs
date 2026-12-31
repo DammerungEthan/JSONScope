@@ -3,5 +3,6 @@
 mod model;
 mod tree;
 
-pub use model::{Kind, Segment, TreeState, lookup, path_string};
+pub use crate::core::Segment;
+pub use model::{Kind, TreeState, lookup, path_string};
 pub use tree::show;
