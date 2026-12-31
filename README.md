@@ -1,26 +1,46 @@
-# JSONScope
+<h1 align="center">JSONScope</h1>
 
-A small native desktop app to explore, edit and validate JSON documents. Written entirely in Rust, works offline, runs on Linux and Windows.
+<p align="center">
+  A native desktop app to explore, edit and validate JSON documents.<br>
+  Written entirely in Rust. No Electron, no web view, no network access.
+</p>
 
-![JSONScope with the dark theme](docs/screenshot-dark.png)
+<p align="center">
+  <a href="https://github.com/DammerungEthan/JSONScope/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/DammerungEthan/JSONScope/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Rust 1.95+" src="https://img.shields.io/badge/rust-1.95%2B-orange">
+  <img alt="Platforms: Linux and Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-blue">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+</p>
 
-<details>
-<summary>Light theme, showing a validation error</summary>
-
-![JSONScope with the light theme](docs/screenshot-light.png)
-
-</details>
+![JSONScope with a document open: the tree on the left, the editor on the right and the selected node highlighted in both](docs/screenshots/main.png)
 
 ## Features
 
-- Text editor and hierarchical tree side by side, kept in sync.
-- Syntax highlighting, line numbers, undo and redo.
-- Continuous validation with line and column. The tree keeps the last valid version while you fix errors.
-- Selecting a tree node highlights it in the editor and shows its JSONPath, which you can copy.
-- Format (2 spaces) and minify. Both only change whitespace: key order, duplicate keys, number spelling and string escapes are preserved.
-- Safe saving: a failed write does not damage the original file. BOM and Windows line endings are preserved.
-- Warning before unsaved changes are lost.
-- Dark (default) and light themes.
+- **Two views, one document.** Text editor and hierarchical tree side by side. Select a node to highlight it in the editor.
+- **A real editor.** Syntax highlighting, line numbers, undo and redo.
+- **Validation as you type**, with line and column. The tree keeps the last valid version while you fix errors.
+- **JSONPath** of the selected node, ready to copy.
+- **Format and minify** that only change whitespace: key order, duplicate keys, number spelling and string escapes are preserved.
+- **Safe saving.** A failed write does not damage the original file, BOM and Windows line endings are preserved, and you are warned before losing changes.
+- **Dark and light themes.**
+
+## Screenshots
+
+### Light theme
+
+Keys with spaces get a bracketed path, shown in the status bar.
+
+![Light theme with a nested value selected](docs/screenshots/light.png)
+
+### Validation errors
+
+**Validate** moves the cursor to the first error. Format and minify are disabled until it is fixed.
+
+![A validation error with its line and column](docs/screenshots/error.png)
+
+### Unsaved changes
+
+![Dialog asking whether to save, discard or cancel](docs/screenshots/unsaved.png)
 
 ## Installation
 
