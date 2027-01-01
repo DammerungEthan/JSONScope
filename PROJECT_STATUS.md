@@ -1,7 +1,7 @@
 # PROJECT_STATUS — JSONScope 0.1.0
 
 ## Fase actual
-Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
+Versión 0.1.0 publicada el 2026-12-31 (release `v0.1.0`: AppImage y .exe).
 
 ## Implementado
 - Fases 1 a 4: base, motor de documentos, visor en árbol y editor.
@@ -9,7 +9,7 @@ Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
 - Fase 6: resaltado cacheado por línea, README con capturas, CI y binarios para Linux y Windows.
 
 ## Pendiente
-- Probar a mano en Linux y Windows: diálogos, atajos, aviso al cerrar.
+- Probar a mano en Linux y Windows: diálogos, atajos, aviso al cerrar (publicado sin esta prueba).
 
 ## Decisiones técnicas
 - `serde_json`: `preserve_order` (no reordenar claves) y `arbitrary_precision` (no alterar números).
@@ -24,10 +24,10 @@ Fase 6 (finalización) completada el 2026-12-31. MVP 0.1.0 implementado.
 - Lectura, análisis y maquetado ocurren en el hilo de la interfaz. Por pulsación: ~25 ms con 1 MB, ~130 ms con 5 MB, ~520 ms con 20 MB.
 
 ## Última compilación
-2026-12-31: CI correcta en Linux y Windows (commit 5c3e854). Release local en Linux: 19 MB.
+2026-12-31: CI correcta en Linux (ubuntu-22.04, glibc 2.35) y Windows (CRT estático). AppImage con `packaging/linux/build-appimage.sh`.
 
 ## Últimas pruebas
 `cargo test`: 41 correctas en local. Repositorio público desde el 2026-12-31.
 
 ## Próxima tarea
-Prueba manual y publicar la versión 0.1.0.
+Prueba manual; corregir lo que aparezca en 0.1.1.
