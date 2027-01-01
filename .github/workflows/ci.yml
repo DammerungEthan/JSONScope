@@ -17,7 +17,7 @@ jobs:
         include:
           - os: ubuntu-22.04
             name: linux-x86_64
-            binary: target/release/jsonscope
+            binary: dist/JSONScope-x86_64.AppImage
           - os: windows-latest
             name: windows-x86_64
             binary: target/release/jsonscope.exe
@@ -32,11 +32,17 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev
+          sudo apt-get install -y pkg-config libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --locked --release
+        env:
+          # Static MSVC runtime, so the .exe needs no redistributable (ignored on Linux).
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -Ctarget-feature=+crt-static
+      - name: Build AppImage
+        if: runner.os == 'Linux'
+        run: packaging/linux/build-appimage.sh
       - uses: actions/upload-artifact@v4
         with:
           name: jsonscope-${{ matrix.name }}

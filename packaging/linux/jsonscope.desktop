@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=JSONScope
+Comment=Explore, edit and validate JSON documents
+Exec=jsonscope
+Icon=jsonscope
+Categories=Development;
+Terminal=false

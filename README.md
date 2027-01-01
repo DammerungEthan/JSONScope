@@ -44,10 +44,16 @@ Keys with spaces get a bracketed path, shown in the status bar.
 
 ## Installation
 
-Download the archive for your system from the [latest release](https://github.com/DammerungEthan/JSONScope/releases/latest) and extract it.
+Download from the [latest release](https://github.com/DammerungEthan/JSONScope/releases/latest).
 
-- **Linux** (x86_64): `tar -xzf jsonscope-*-linux-x86_64.tar.gz`, then run `./jsonscope`.
-- **Windows** (x86_64): unzip and run `jsonscope.exe`. The binary is not code-signed, so SmartScreen may warn about it.
+- **Linux** (x86_64, glibc 2.35 or newer, for example Ubuntu 22.04 or Debian 12):
+
+  ```sh
+  chmod +x JSONScope-x86_64.AppImage
+  ./JSONScope-x86_64.AppImage
+  ```
+
+- **Windows** (x86_64): run `jsonscope.exe`. It is not code-signed, so SmartScreen may warn about it.
 
 ## Building from source
 
