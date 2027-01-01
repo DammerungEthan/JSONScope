@@ -44,9 +44,10 @@ Keys with spaces get a bracketed path, shown in the status bar.
 
 ## Installation
 
-There are no published releases yet. Every push is built by [GitHub Actions](../../actions), and the Linux and Windows binaries are attached to each successful run as artifacts (downloading them requires a GitHub sign-in). Or build from source.
+Download the archive for your system from the [latest release](https://github.com/DammerungEthan/JSONScope/releases/latest) and extract it.
 
-On Linux, run `chmod +x jsonscope` after downloading the artifact.
+- **Linux** (x86_64): `tar -xzf jsonscope-*-linux-x86_64.tar.gz`, then run `./jsonscope`.
+- **Windows** (x86_64): unzip and run `jsonscope.exe`. The binary is not code-signed, so SmartScreen may warn about it.
 
 ## Building from source
 
