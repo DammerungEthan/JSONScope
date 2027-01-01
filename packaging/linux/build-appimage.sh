@@ -11,7 +11,7 @@ install -Dm755 target/release/jsonscope "$app/usr/bin/jsonscope"
 install -Dm644 LICENSE "$app/usr/share/doc/jsonscope/LICENSE"
 cp packaging/linux/jsonscope.desktop packaging/linux/jsonscope.svg "$app/"
 
-# Loaded at run time on X11 and missing from some minimal desktops.
+# Loaded at run time on X11; bundled only as a fallback for systems without it.
 libdir=/usr/lib/x86_64-linux-gnu
 for lib in libxkbcommon.so.0 libxkbcommon-x11.so.0; do
     install -Dm644 "$libdir/$lib" "$app/usr/lib/$lib"
@@ -20,7 +20,10 @@ done
 cat > "$app/AppRun" <<'RUN'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
-export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Prefer the system copy: an older one cannot read newer locale files.
+if ! PATH="$PATH:/sbin:/usr/sbin" ldconfig -p 2>/dev/null | grep -q 'libxkbcommon-x11\.so\.0'; then
+    export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 exec "$here/usr/bin/jsonscope" "$@"
 RUN
 chmod +x "$app/AppRun"
